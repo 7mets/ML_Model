@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Segmentation · Executive Dark Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #0d0d10;
+      --surface-2: #141418;
+      --surface-3: #1c1c22;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --text-secondary: #d4d4d8;
+      --muted: #848490;
+      --platinum: #e4e4e7;
+      --silver: #a1a1aa;
+      --champagne: #d4b475;
+      --radius: 14px;
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, transparent 65%),
+        radial-gradient(circle at top right, #141418 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom luxury dark scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 22px 52px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.92), rgba(12, 12, 15, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-box label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      accent-color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    .k-badge {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #09090b;
+      background: linear-gradient(135deg, #f4f4f5, #a1a1aa);
+      padding: 2px 10px;
+      border-radius: 7px;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--border-strong);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #f4f4f5 0%, #b4b4be 100%);
+      color: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      font-weight: 700;
+      padding: 9px 18px;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.08);
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%);
+    }
+
+    button.ghost {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    button.ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: linear-gradient(180deg, #131317 0%, #0b0b0e 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge-good { color: #d4b475; font-size: 0.75rem; font-weight: 600; }
+    .badge-warn { color: #a1a1aa; font-size: 0.75rem; font-weight: 600; }
+
+    /* Main Panels */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1080px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: linear-gradient(180deg, #121216 0%, #0b0b0e 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 430px;
+    }
+
+    .chart-box-sm {
+      width: 100%;
+      height: 360px;
+    }
+
+    /* Predictor + Profiles */
+    .predictor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1024px) { .predictor-grid { grid-template-columns: 1fr; } }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-row-head span:last-child {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .form-row input[type="range"] {
+      width: 100%;
+    }
+
+    .prediction-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+    }
+
+    .segment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .rtl-note {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      direction: rtl;
+      text-align: right;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .affinity-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .affinity-item {
+      display: grid;
+      grid-template-columns: 155px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Profiles Grid */
+    .profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .profile-card {
+      background: linear-gradient(180deg, #131317 0%, #0b0b0e 100%);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--platinum);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, #18181d 0%, #101014 100%);
+    }
+
+    .profile-card.active {
+      background: linear-gradient(180deg, #1e1e24 0%, #131318 100%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), var(--shadow-card);
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #ffffff;
+    }
+
+    .profile-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 10px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: center;
+    }
+
+    .profile-stats div span {
+      display: block;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .profile-stats div strong {
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    /* Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .table-controls input[type="text"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      color: var(--text);
+      font-size: 0.84rem;
+      min-width: 215px;
+      outline: none;
+    }
+
+    .table-controls input[type="text"]:focus {
+      border-color: var(--border-strong);
+    }
+
+    .table-wrap {
+      max-height: 370px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+      background: #08080a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #141418;
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .seg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header & Dynamic Model Controls -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>
+          Customer Segmentation Dashboard
+          <span class="pill">K-Means · Production</span>
+        </h1>
+        <p>Executive ML analytics &amp; live customer prediction · Mall Customers Dataset</p>
+      </div>
+
+      <div class="controls">
+        <div class="control-box">
+          <label for="kSlider">Clusters (K):</label>
+          <input id="kSlider" type="range" min="2" max="10" value="5" />
+          <span id="kValue" class="k-badge">5</span>
+        </div>
+
+        <div class="control-box">
+          <label for="featureMode">Features:</label>
+          <select id="featureMode">
+            <option value="income_spending" selected>2D · Income &amp; Spending</option>
+            <option value="age_income_spending">3D · Age + Income + Spending</option>
+          </select>
+        </div>
+
+        <button id="resetOptimalBtn" class="ghost" type="button">Optimal (K=5)</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Customers</div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-sub" id="kpiGenderSplit">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Segments (K)</div>
+        <div class="kpi-value" id="kpiK">—</div>
+        <div class="kpi-sub" id="kpiModeLabel">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Silhouette Score</div>
+        <div class="kpi-value" id="kpiSilhouette">—</div>
+        <div class="kpi-sub" id="kpiSilBadge">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">WCSS (Inertia)</div>
+        <div class="kpi-value" id="kpiInertia">—</div>
+        <div class="kpi-sub">Lower = tighter clusters</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dataset Averages</div>
+        <div class="kpi-value" id="kpiAvgIncome">—</div>
+        <div class="kpi-sub" id="kpiAvgMeta">—</div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="scatterTitle">Customer Segments &amp; Centroids</div>
+            <div class="panel-subtitle">Hover points to inspect customers · ★ marks centroids</div>
+          </div>
+          <span class="status-line" id="filterStatus">Showing all clusters</span>
+        </div>
+        <div id="scatterChart" class="chart-box"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Elbow &amp; Silhouette Evaluation</div>
+            <div class="panel-subtitle">Compare K = 2..10 across WCSS and Silhouette</div>
+          </div>
+        </div>
+        <div id="evalChart" class="chart-box"></div>
+      </div>
+    </section>
+
+    <!-- Live Predictor & Segment Share Chart -->
+    <section class="predictor-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Live Customer Segment Predictor</div>
+            <div class="panel-subtitle">Test a new customer profile against the active K-Means model</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-row-head">
+            <span>Age (العمر)</span>
+            <span id="ageVal">29 yrs</span>
+          </div>
+          <input id="ageInput" type="range" min="18" max="70" value="29" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-row-head">
+            <span>Annual Income (الدخل السنوي k$)</span>
+            <span id="incomeVal">$85k</span>
+          </div>
+          <input id="incomeInput" type="range" min="15" max="140" value="85" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-row-head">
+            <span>Spending Score (معدل الإنفاق 1-100)</span>
+            <span id="spendingVal">82</span>
+          </div>
+          <input id="spendingInput" type="range" min="1" max="100" value="82" />
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button id="predictBtn" class="primary" type="button">Predict Segment &amp; Plot</button>
+          <button id="clearPredictBtn" class="ghost" type="button">Clear Marker</button>
+        </div>
+
+        <div id="predictionBox" class="prediction-result" style="display:none;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Segment Comparison (Avg Income vs Spending vs Age)</div>
+            <div class="panel-subtitle">Dynamic cluster KPIs across all active segments</div>
+          </div>
+        </div>
+        <div id="barChart" class="chart-box-sm"></div>
+      </div>
+    </section>
+
+    <!-- Segment Profile Cards -->
+    <section>
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div>
+          <div class="panel-title">Segment Profiles &amp; Marketing Strategy</div>
+          <div class="panel-subtitle">Click any segment card to filter the customer table below</div>
+        </div>
+        <button id="clearFilterBtn" class="ghost" type="button" style="display:none;">Show All Segments</button>
+      </div>
+      <div id="profilesGrid" class="profiles-grid"></div>
+    </section>
+
+    <!-- Customer Data Explorer -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Customer Explorer</div>
+          <div class="panel-subtitle" id="tableCountLabel">200 customers</div>
+        </div>
+        <div class="table-controls">
+          <input id="searchInput" type="text" placeholder="Search ID or segment..." />
+          <select id="clusterFilter">
+            <option value="all">All Clusters</option>
+          </select>
+          <select id="genderFilter">
+            <option value="all">All Genders</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Gender</th>
+              <th>Age</th>
+              <th>Annual Income (k$)</th>
+              <th>Spending Score</th>
+              <th>Assigned Segment</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      k: 5,
+      featureMode: "income_spending",
+      data: null,
+      selectedCluster: "all",
+      predictedPoint: null,
+    };
+
+    const kSlider = document.getElementById("kSlider");
+    const kValue = document.getElementById("kValue");
+    const featureModeSelect = document.getElementById("featureMode");
+    const resetOptimalBtn = document.getElementById("resetOptimalBtn");
+
+    const ageInput = document.getElementById("ageInput");
+    const incomeInput = document.getElementById("incomeInput");
+    const spendingInput = document.getElementById("spendingInput");
+
+    const ageVal = document.getElementById("ageVal");
+    const incomeVal = document.getElementById("incomeVal");
+    const spendingVal = document.getElementById("spendingVal");
+
+    const searchInput = document.getElementById("searchInput");
+    const clusterFilter = document.getElementById("clusterFilter");
+    const genderFilter = document.getElementById("genderFilter");
+    const clearFilterBtn = document.getElementById("clearFilterBtn");
+
+    function updateInputLabels() {
+      ageVal.textContent = `${ageInput.value} yrs`;
+      incomeVal.textContent = `$${incomeInput.value}k`;
+      spendingVal.textContent = spendingInput.value;
+    }
+
+    async function fetchSegmentation() {
+      const url = `/api/segmentation?k=${state.k}&feature_mode=${encodeURIComponent(state.featureMode)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.data = await res.json();
+      if (state.selectedCluster !== "all" && Number(state.selectedCluster) >= state.k) {
+        state.selectedCluster = "all";
+      }
+      renderAll();
+      if (state.predictedPoint) {
+        await runPrediction();
+      }
+    }
+
+    function renderKPIs() {
+      const d = state.data;
+      document.getElementById("kpiTotal").textContent = d.summary.total_customers;
+      document.getElementById("kpiGenderSplit").textContent =
+        `Female: ${d.summary.female_count} · Male: ${d.summary.male_count}`;
+
+      document.getElementById("kpiK").textContent = d.k;
+      document.getElementById("kpiModeLabel").textContent =
+        d.feature_mode === "income_spending" ? "2D (Income & Spending)" : "3D (Age, Income, Spending)";
+
+      const silEl = document.getElementById("kpiSilhouette");
+      silEl.textContent = d.silhouette.toFixed(3);
+      const badge = document.getElementById("kpiSilBadge");
+      if (d.silhouette >= 0.5) {
+        badge.innerHTML = `<span class="badge-good">Strong separation (≥ 0.50)</span>`;
+      } else if (d.silhouette >= 0.35) {
+        badge.innerHTML = `<span class="badge-warn">Moderate structure</span>`;
+      } else {
+        badge.innerHTML = `<span class="badge-warn">Overlapping clusters</span>`;
+      }
+
+      document.getElementById("kpiInertia").textContent = d.inertia.toFixed(1);
+      document.getElementById("kpiAvgIncome").textContent = `$${d.summary.avg_income}k`;
+      document.getElementById("kpiAvgMeta").textContent =
+        `Avg Age: ${d.summary.avg_age} · Avg Spending: ${d.summary.avg_spending}`;
+    }
+
+    function renderScatterChart() {
+      const d = state.data;
+      const is3D = d.feature_mode === "age_income_spending";
+      document.getElementById("scatterTitle").textContent = is3D
+        ? "3D Customer Segments (Age × Income × Spending)"
+        : "2D Customer Segments (Annual Income vs Spending Score)";
+
+      const traces = d.cluster_profiles.map((prof) => {
+        const pts = d.customers.filter((c) => c.cluster === prof.cluster);
+        const dim =
+          state.selectedCluster !== "all" && Number(state.selectedCluster) !== prof.cluster ? 0.16 : 0.90;
+
+        const base = {
+          name: `${prof.name} (${prof.count})`,
+          mode: "markers",
+          type: is3D ? "scatter3d" : "scatter",
+          x: pts.map((p) => p.income),
+          y: pts.map((p) => p.spending),
+          text: pts.map(
+            (p) => `ID #${p.id} (${p.gender}, ${p.age} yrs)<br>Income: $${p.income}k · Spending: ${p.spending}`
+          ),
+          hovertemplate: "%{text}<extra>%{fullData.name}</extra>",
+          marker: {
+            color: prof.color,
+            size: is3D ? 5.5 : 9,
+            opacity: dim,
+            line: { width: 1, color: "rgba(0,0,0,0.55)" },
+          },
+        };
+        if (is3D) {
+          base.z = pts.map((p) => p.age);
+        }
+        return base;
+      });
+
+      const centroidTrace = {
+        name: "Centroids",
+        mode: "markers",
+        type: is3D ? "scatter3d" : "scatter",
+        x: d.cluster_profiles.map((p) => p.centroid["Annual Income (k$)"]),
+        y: d.cluster_profiles.map((p) => p.centroid["Spending Score (1-100)"]),
+        text: d.cluster_profiles.map((p) => `Centroid C${p.cluster}: ${p.name}`),
+        hovertemplate: "%{text}<extra></extra>",
+        marker: {
+          symbol: is3D ? "diamond" : "star",
+          size: is3D ? 9 : 16,
+          color: "#ffffff",
+          line: { width: 2, color: "#050506" },
+        },
+      };
+      if (is3D) {
+        centroidTrace.z = d.cluster_profiles.map((p) => p.centroid["Age"]);
+      }
+      traces.push(centroidTrace);
+
+      if (state.predictedPoint) {
+        const inp = state.predictedPoint.input;
+        const predTrace = {
+          name: `Predicted: ${state.predictedPoint.segment_name}`,
+          mode: "markers+text",
+          type: is3D ? "scatter3d" : "scatter",
+          x: [inp.annual_income],
+          y: [inp.spending_score],
+          text: ["NEW CUSTOMER"],
+          textposition: "top center",
+          textfont: { color: "#f4f4f5", size: 11 },
+          marker: {
+            symbol: "diamond",
+            size: is3D ? 11 : 16,
+            color: "#d4b475",
+            line: { width: 2.5, color: "#050506" },
+          },
+        };
+        if (is3D) predTrace.z = [inp.age];
+        traces.push(predTrace);
+      }
+
+      const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "#08080a",
+        font: { color: "#d4d4d8", family: "Inter, sans-serif", size: 12 },
+        margin: is3D ? { l: 0, r: 0, t: 10, b: 0 } : { l: 55, r: 20, t: 18, b: 96 },
+        legend: { orientation: "h", y: -0.24, x: 0, font: { size: 11, color: "#a1a1aa" } },
+      };
+
+      if (is3D) {
+        layout.scene = {
+          xaxis: { title: "Income (k$)", gridcolor: "rgba(255,255,255,0.08)", backgroundcolor: "#08080a" },
+          yaxis: { title: "Spending (1-100)", gridcolor: "rgba(255,255,255,0.08)", backgroundcolor: "#08080a" },
+          zaxis: { title: "Age", gridcolor: "rgba(255,255,255,0.08)", backgroundcolor: "#08080a" },
+          bgcolor: "#08080a",
+        };
+      } else {
+        layout.xaxis = { title: "Annual Income (k$)", gridcolor: "rgba(255,255,255,0.06)", zerolinecolor: "rgba(255,255,255,0.1)" };
+        layout.yaxis = { title: "Spending Score (1-100)", gridcolor: "rgba(255,255,255,0.06)", zerolinecolor: "rgba(255,255,255,0.1)" };
+      }
+
+      Plotly.react("scatterChart", traces, layout, { responsive: true, displayModeBar: false });
+    }
+
+    function renderEvalChart() {
+      const curve = state.data.metrics_curve;
+      const ks = curve.map((c) => c.k);
+
+      const inertiaTrace = {
+        x: ks,
+        y: curve.map((c) => c.inertia),
+        name: "WCSS (Inertia)",
+        type: "scatter",
+        mode: "lines+markers",
+        line: { color: "#e4e4e7", width: 2.5 },
+        marker: { size: 7, color: "#ffffff" },
+        yaxis: "y",
+      };
+
+      const silTrace = {
+        x: ks,
+        y: curve.map((c) => c.silhouette),
+        name: "Silhouette Score",
+        type: "scatter",
+        mode: "lines+markers",
+        line: { color: "#d4b475", width: 2.5 },
+        marker: { size: 7, color: "#d4b475" },
+        yaxis: "y2",
+      };
+
+      const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "#08080a",
+        font: { color: "#d4d4d8", family: "Inter, sans-serif", size: 12 },
+        margin: { l: 52, r: 52, t: 20, b: 48 },
+        xaxis: { title: "Number of Clusters (K)", dtick: 1, gridcolor: "rgba(255,255,255,0.06)" },
+        yaxis: { title: "Inertia (WCSS)", gridcolor: "rgba(255,255,255,0.06)" },
+        yaxis2: {
+          title: "Silhouette",
+          overlaying: "y",
+          side: "right",
+          range: [0, 0.75],
+          showgrid: false,
+        },
+        legend: { orientation: "h", y: -0.2, x: 0, font: { color: "#a1a1aa" } },
+        shapes: [
+          {
+            type: "line",
+            x0: state.k,
+            x1: state.k,
+            y0: 0,
+            y1: 1,
+            yref: "paper",
+            line: { color: "#ffffff", width: 1.5, dash: "dot" },
+          },
+        ],
+      };
+
+      Plotly.react("evalChart", [inertiaTrace, silTrace], layout, {
+        responsive: true,
+        displayModeBar: false,
+      });
+    }
+
+    function renderBarChart() {
+      const profs = state.data.cluster_profiles;
+      const names = profs.map((p) => `C${p.cluster}: ${p.name.split(" ")[0]}`);
+
+      const incTrace = {
+        x: names,
+        y: profs.map((p) => p.avg_income),
+        name: "Avg Income (k$)",
+        type: "bar",
+        marker: { color: "#e4e4e7" },
+      };
+
+      const spendTrace = {
+        x: names,
+        y: profs.map((p) => p.avg_spending),
+        name: "Avg Spending Score",
+        type: "bar",
+        marker: { color: "#d4b475" },
+      };
+
+      const ageTrace = {
+        x: names,
+        y: profs.map((p) => p.avg_age),
+        name: "Avg Age",
+        type: "bar",
+        marker: { color: "#52525b" },
+      };
+
+      const layout = {
+        barmode: "group",
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "#08080a",
+        font: { color: "#d4d4d8", family: "Inter, sans-serif", size: 12 },
+        margin: { l: 48, r: 20, t: 16, b: 48 },
+        xaxis: { gridcolor: "rgba(255,255,255,0.05)" },
+        yaxis: { title: "Average Value", gridcolor: "rgba(255,255,255,0.06)" },
+        legend: { orientation: "h", y: -0.2, x: 0, font: { color: "#a1a1aa" } },
+      };
+
+      Plotly.react("barChart", [incTrace, spendTrace, ageTrace], layout, {
+        responsive: true,
+        displayModeBar: false,
+      });
+    }
+
+    function renderProfiles() {
+      const grid = document.getElementById("profilesGrid");
+      const select = clusterFilter;
+      const currentVal = state.selectedCluster;
+
+      select.innerHTML = `<option value="all">All Clusters</option>`;
+      grid.innerHTML = "";
+
+      state.data.cluster_profiles.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = String(p.cluster);
+        opt.textContent = `C${p.cluster} · ${p.name}`;
+        select.appendChild(opt);
+
+        const card = document.createElement("div");
+        card.className = `profile-card ${String(p.cluster) === String(currentVal) ? "active" : ""}`;
+        card.style.borderTopColor = p.color;
+        card.innerHTML = `
+          <div class="profile-top">
+            <div>
+              <div class="profile-name">
+                <span class="dot" style="background:${p.color}; margin-right:6px;"></span>
+                C${p.cluster}: ${p.name}
+              </div>
+              <div class="rtl-note" style="font-size:0.78rem; color:#848490;">${p.subtitle}</div>
+            </div>
+            <span class="profile-count">${p.count} (${p.share_pct}%)</span>
+          </div>
+          <div class="profile-stats">
+            <div><span>Income</span><strong>$${p.avg_income}k</strong></div>
+            <div><span>Spending</span><strong>${p.avg_spending}</strong></div>
+            <div><span>Age</span><strong>${p.avg_age}</strong></div>
+          </div>
+          <div class="rtl-note" style="font-size:0.8rem;">${p.strategy}</div>
+          <div style="font-size:0.74rem; color:#848490; margin-top:8px;">
+            Female: ${p.female_count} · Male: ${p.male_count}
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          state.selectedCluster =
+            String(state.selectedCluster) === String(p.cluster) ? "all" : String(p.cluster);
+          clusterFilter.value = state.selectedCluster;
+          syncFilterUI();
+        });
+        grid.appendChild(card);
+      });
+
+      select.value = String(currentVal);
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cf = clusterFilter.value;
+      const gf = genderFilter.value;
+      const profByCluster = Object.fromEntries(
+        state.data.cluster_profiles.map((p) => [p.cluster, p])
+      );
+
+      const rows = state.data.customers.filter((c) => {
+        if (cf !== "all" && String(c.cluster) !== cf) return false;
+        if (gf !== "all" && c.gender !== gf) return false;
+        if (q) {
+          const hay = `${c.id} ${c.segment} ${c.gender} c${c.cluster}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("tableCountLabel").textContent =
+        `Showing ${rows.length} of ${state.data.customers.length} customers`;
+
+      const tbody = document.getElementById("customersTableBody");
+      tbody.innerHTML = rows
+        .map((c) => {
+          const prof = profByCluster[c.cluster];
+          return `
+            <tr>
+              <td>#${c.id}</td>
+              <td>${c.gender}</td>
+              <td>${c.age}</td>
+              <td>$${c.income}k</td>
+              <td>${c.spending}</td>
+              <td>
+                <span class="seg-pill" style="background:${prof.color}1a; color:${prof.color}; border:1px solid ${prof.color}44;">
+                  <span class="dot" style="background:${prof.color};"></span>
+                  C${c.cluster} · ${c.segment}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function syncFilterUI() {
+      const isFiltered = state.selectedCluster !== "all";
+      clearFilterBtn.style.display = isFiltered ? "inline-block" : "none";
+      document.getElementById("filterStatus").textContent = isFiltered
+        ? `Highlighting Cluster C${state.selectedCluster}`
+        : "Showing all clusters";
+      renderProfiles();
+      renderScatterChart();
+      renderTable();
+    }
+
+    async function runPrediction() {
+      const payload = {
+        age: Number(ageInput.value),
+        annual_income: Number(incomeInput.value),
+        spending_score: Number(spendingInput.value),
+        k: state.k,
+        feature_mode: state.featureMode,
+      };
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) return;
+      const pred = await res.json();
+      state.predictedPoint = pred;
+
+      const box = document.getElementById("predictionBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="segment-chip" style="background:${pred.color}1f; color:${pred.color}; border:1px solid ${pred.color}55;">
+          <span class="dot" style="background:${pred.color};"></span>
+          C${pred.predicted_cluster}: ${pred.segment_name} (${pred.confidence_pct}% match)
+        </div>
+        <div class="rtl-note"><strong>الوصف:</strong> ${pred.subtitle}</div>
+        <div class="rtl-note"><strong>التوصية التسويقية:</strong> ${pred.strategy}</div>
+        <div class="affinity-list">
+          ${pred.distance_breakdown
+            .map(
+              (d) => `
+            <div class="affinity-item">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">C${d.cluster} · ${d.name}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${d.affinity_pct}%; background:${d.color};"></div>
+              </div>
+              <span style="text-align:right; color:#d4d4d8;">${d.affinity_pct}%</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+      `;
+      renderScatterChart();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderScatterChart();
+      renderEvalChart();
+      renderBarChart();
+      renderProfiles();
+      renderTable();
+    }
+
+    kSlider.addEventListener("input", () => {
+      kValue.textContent = kSlider.value;
+    });
+    kSlider.addEventListener("change", () => {
+      state.k = Number(kSlider.value);
+      fetchSegmentation();
+    });
+
+    featureModeSelect.addEventListener("change", () => {
+      state.featureMode = featureModeSelect.value;
+      fetchSegmentation();
+    });
+
+    resetOptimalBtn.addEventListener("click", () => {
+      state.k = 5;
+      kSlider.value = "5";
+      kValue.textContent = "5";
+      state.featureMode = "income_spending";
+      featureModeSelect.value = "income_spending";
+      state.selectedCluster = "all";
+      fetchSegmentation();
+    });
+
+    [ageInput, incomeInput, spendingInput].forEach((el) =>
+      el.addEventListener("input", updateInputLabels)
+    );
+
+    document.getElementById("predictBtn").addEventListener("click", runPrediction);
+    document.getElementById("clearPredictBtn").addEventListener("click", () => {
+      state.predictedPoint = null;
+      document.getElementById("predictionBox").style.display = "none";
+      renderScatterChart();
+    });
+
+    clusterFilter.addEventListener("change", () => {
+      state.selectedCluster = clusterFilter.value;
+      syncFilterUI();
+    });
+    genderFilter.addEventListener("change", renderTable);
+    searchInput.addEventListener("input", renderTable);
+    clearFilterBtn.addEventListener("click", () => {
+      state.selectedCluster = "all";
+      clusterFilter.value = "all";
+      syncFilterUI();
+    });
+
+    updateInputLabels();
+    fetchSegmentation();
+  </script>
+</body>
+</html>
